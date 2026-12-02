@@ -301,8 +301,8 @@ function initNewsCarousel() {
           // Use offsetHeight to get the actual rendered height including padding and border
           const contentHeight = newsItem.offsetHeight;
           
-          // Add a small buffer to ensure nothing is cut off (2px for safety)
-          const totalHeight = contentHeight + 2;
+          // Buffer for border and slide padding so bottom edge is not clipped
+          const totalHeight = contentHeight + 8;
           
           // Set height to exactly match the content shown
           if (totalHeight > 0) {
@@ -431,80 +431,20 @@ function initKlubbklaerCarousel() {
   updateCarousel();
 }
 
-// Navbar scroll hide/show functionality
+// Keep navbar fixed/sticky and reserve space so content is not covered
 function initNavbarScroll() {
   const navbar = document.getElementById('main-navbar');
   if (!navbar) return;
-  
-  // Set body padding based on navbar height to prevent content overlap
-  function updateBodyPadding() {
-    const navbarHeight = navbar.offsetHeight;
-    document.body.style.paddingTop = navbarHeight + 'px';
-  }
-  
-  // Update padding on load and resize
-  updateBodyPadding();
-  window.addEventListener('resize', updateBodyPadding);
-  
-  // Check if we're on mobile (screen width < 768px)
-  function isMobile() {
-    return window.innerWidth < 768;
-  }
-  
-  // On mobile, always keep navbar visible and don't add scroll listener
-  if (isMobile()) {
-    navbar.style.opacity = '1';
-    navbar.style.transform = 'translateY(0)';
-    // Also ensure it stays visible on resize
-    window.addEventListener('resize', function() {
-      if (isMobile()) {
-        navbar.style.opacity = '1';
-        navbar.style.transform = 'translateY(0)';
-      }
-    });
-    return; // Exit early on mobile - don't set up scroll hiding
-  }
-  
-  let ticking = false;
-  const scrollStart = 0; // Start hiding after this scroll distance
-  const fadeDistance = 200; // Distance over which to completely hide navbar
-  
-  function updateNavbar() {
-    const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-    
-    // Ignore bounce back effects - only process valid scroll positions
-    if (scrollTop < 0 || scrollTop > maxScroll + 10) {
-      ticking = false;
-      return;
-    }
-    
-    // Calculate progress based on scroll position - smooth glide with scroll
-    // Always use the same calculation for consistency
-    const scrollBeyondStart = Math.max(0, scrollTop - scrollStart);
-    const progress = Math.min(scrollBeyondStart / fadeDistance, 1);
-    
-    // Smoothly hide navbar as user scrolls down - always calculate, no jumps
-    const navbarHeight = navbar.offsetHeight;
-    const opacity = Math.max(0, 1 - progress);
-    const translateY = -navbarHeight * progress;
-    
-    navbar.style.opacity = opacity.toString();
-    navbar.style.transform = `translateY(${translateY}px)`;
-    
-    ticking = false;
-  }
-  
-  window.addEventListener('scroll', function() {
-    if (!ticking) {
-      window.requestAnimationFrame(updateNavbar);
-      ticking = true;
-    }
-  }, { passive: true });
-  
-  // Initialize navbar as visible
+
   navbar.style.opacity = '1';
   navbar.style.transform = 'translateY(0)';
+
+  function updateBodyPadding() {
+    document.body.style.paddingTop = navbar.offsetHeight + 'px';
+  }
+
+  updateBodyPadding();
+  window.addEventListener('resize', updateBodyPadding);
 }
 
 // Match image height to text container height (for våre-trenere page)
